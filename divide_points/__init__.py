@@ -3,16 +3,16 @@
 """
 Plugin-ID:      divide_points
 Name:           Divide Points
-Version:        0.2.2
-Revision:       git tag divide_points-v0.2.2
-Release-Date:   2026-10-21T19:24:22Z
+Version:        0.2.3
+Revision:       git tag divide_points-v0.2.3
+Release-Date:   2026-12-05T13:56:24Z
 Author:         G. Andreotti
 Contact:        https://github.com/joejivaros
-IngeTrazo:      >=0.5.7 (tested 0.5.9)
+IngeTrazo:      >=0.5.7 (tested 0.5.9, 0.6.4.2)
 AI-Assistance:  full
                 - Claude Opus 5.5 (claude-opus-5-5): all code, tests,
                   translations and documentation of versions 0.1.0 to
-                  0.2.2, the QPainter-drawn toolbar icon and the
+                  0.2.3, the QPainter-drawn toolbar icon and the
                   French translation; packaging for the extensions
                   index (header, licence, release archive)
 Dependencies:   none
@@ -29,7 +29,7 @@ from .texts import t
 
 PLUGIN_ID = "divide_points"
 NAME = "Divide Points"
-VERSION = "0.2.2"
+VERSION = "0.2.3"
 
 log = logging.getLogger("ingetrazo.plugins")
 
@@ -71,6 +71,12 @@ def setup(app) -> None:
     def open_dialog() -> None:
         show_dialog(app.viewport)
 
+    def follow_front_tab() -> None:
+        dlg = _STATE["dialog"]
+        if dlg is not None:
+            dlg.follow(app.viewport)
+
+    app.on_document_changed(follow_front_tab)
     tip = t("Place visible guide points along the selected lines and curves.")
     sub = app.add_menu(t(NAME))
     if sub is not None:

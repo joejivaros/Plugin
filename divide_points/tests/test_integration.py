@@ -235,6 +235,37 @@ def test_dialog_previews_and_places(plugin, doc, qapp):
     assert ops.PREVIEW == []
 
 
+def test_open_dialog_follows_the_project_tab_in_front(plugin, doc, qapp,
+                                                    settings):
+    from PySide6.QtGui import QVector3D
+    from PySide6.QtWidgets import QMainWindow
+    from core.history import History
+    from core.scene import Scene
+    ops = plugin["ops"]
+    app = FakeApp(doc, QMainWindow())
+    plugin["loaded"].setup(app)
+    _sub, acts = _submenu(app)
+    acts["Divide Points…"].trigger()
+    dlg = plugin["pkg"]._STATE["dialog"]
+    try:
+        dlg.r_ends.setChecked(True)
+        assert ops.PREVIEW                          # the first tab's edge
+        scene = Scene()                             # 0.6: another tab
+        other = FakeViewport(scene, History(scene))
+        app.viewport = other
+        for hook in app.doc_hooks:
+            hook()
+        assert dlg.viewport is other
+        assert ops.PREVIEW == [] and not dlg.b_place.isEnabled()
+        edge = scene.mesh.add_edge(QVector3D(0, 5, 0), QVector3D(4, 5, 0))
+        scene.selection.add(edge)
+        dlg._poll()
+        assert ops.PREVIEW and all(p[1] == 5 for p in ops.PREVIEW)
+    finally:
+        dlg.close()
+        plugin["pkg"]._STATE["dialog"] = None
+
+
 def test_dialog_without_selection_disables_place(plugin, doc, qapp):
     doc.scene.selection.clear()
     dlg = plugin["ui"].DividePointsDialog(doc, KEY, "test")
@@ -278,6 +309,10 @@ class FakeApp:
         self.window = window
         self.ext_menu = QMenu()
         self.got = {}
+        self.doc_hooks = []
+
+    def on_document_changed(self, fn):
+        self.doc_hooks.append(fn)
 
     def add_overlay(self, fn):
         self.got["overlay"] = fn

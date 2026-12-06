@@ -9,9 +9,9 @@ under "Internals used":
 
 - ``scene.saved_views`` — the scenes (``core.saved_views.SavedView``);
 - ``viewport.camera`` — the orbit camera (target, distance, yaw, pitch);
-- ``window.tray.scenes`` and its ``_on_activate(row)`` — showing a scene
-  exactly as a double-click in the Scenes panel does (IngeTrazo's own
-  Browser goes through it the same way);
+- ``window.tray.scenes`` and its ``show_view(view, animate=False)`` (0.6;
+  ``_on_activate(row)`` before) — showing a scene exactly as a
+  double-click in the Scenes panel does;
 - ``window._activate_tool(key)`` and ``window._tools`` — Look Around
   during a pause, and the previous tool back afterwards;
 - ``window._act_clean_screen`` (Window ▸ Clean screen) and its
@@ -80,8 +80,13 @@ class Camera:
 
     def __init__(self, window) -> None:
         self.window = window
-        self.viewport = window.viewport
-        self.scene = self.viewport.scene
+        self.scene = window.viewport.scene
+
+    @property
+    def viewport(self):
+        # Read anew: with projects in tabs (0.6), ``window.viewport`` is
+        # the tab in front, and a kept one would move a hidden tab.
+        return self.window.viewport
 
     def pose(self) -> Pose:
         cam = self.viewport.camera
@@ -113,7 +118,16 @@ def show_scene(window, view) -> None:
     """Recall ``view`` with everything a click in the Scenes panel does
     (camera, layers, style, sections, the style menu, the selection)."""
     panel = getattr(getattr(window, "tray", None), "scenes", None)
-    rows = getattr(panel, "list", None)
+    show_view = getattr(panel, "show_view", None)
+    if callable(show_view):
+        # 0.6: the panel's own recall. No glide of its own: ours just
+        # brought the camera there.
+        try:
+            show_view(view, animate=False)
+            return
+        except Exception:  # noqa: BLE001 — the internal may have changed
+            log.exception("scenes_play: Scenes panel recall failed")
+    rows = getattr(panel, "list", None)                 # 0.5: a list of rows
     activate = getattr(panel, "_on_activate", None)
     if rows is not None and callable(activate):
         try:

@@ -2,6 +2,14 @@
 
 All notable changes; newest first. Versions follow Semantic Versioning.
 
+## 0.2.3 — 2026-12-05
+
+- Fixed: with several projects open in tabs (IngeTrazo 0.6), the open
+  Divide Points window kept reading the selection of the project it was
+  opened in, and its preview crosses were drawn over the other tabs. It
+  now follows the tab in front.
+- Tested with IngeTrazo 0.6.4.2.
+
 ## 0.2.2 — 2026-10-21
 
 - Fixed: with many extensions loaded, IngeTrazo became very slow (a click

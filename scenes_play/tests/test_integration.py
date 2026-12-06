@@ -165,7 +165,7 @@ def test_plugin_loads_with_a_setup(plugin):
     assert loaded.tools == []
     assert loaded.setup is not None
     assert plugin["pkg"].PLUGIN_ID == KEY
-    assert plugin["pkg"].VERSION == "0.2.1"
+    assert plugin["pkg"].VERSION == "0.2.2"
 
 
 def test_header_matches_constants(plugin):
@@ -471,6 +471,23 @@ def test_a_scene_deleted_while_playing_stops(dialog, app):
     assert not dialog.playing and dialog.isVisible()
 
 
+def test_another_tab_in_front_stops_and_leaves_the_first_alone(dialog, app):
+    from core.scene import Scene
+    dialog.table.add_names(["Front", "Side"])
+    dialog.play()
+    first = app.window.viewport
+    other = FakeViewport(Scene(), first.history)     # 0.6: a project tab
+    pose = (other.camera.distance, other.camera.yaw, other.camera.pitch)
+    app.window.viewport = other
+    try:
+        dialog._player._tick()
+        assert not dialog.playing
+        assert (other.camera.distance, other.camera.yaw,
+                other.camera.pitch) == pose
+    finally:
+        app.window.viewport = first
+
+
 def test_camera_pose_round_trip(plugin, app):
     host = plugin["host"]
     cam = host.Camera(app.window)
@@ -500,8 +517,10 @@ def real_window(qapp, monkeypatch, tmp_path):
     scene.saved_views.append(SavedView.capture("B", scene, cam))
     win.tray.scenes.refresh()
     win._saved_version = scene.version
+    win._saved_content = getattr(scene, "content_version", None)   # 0.6
     yield win
     win._saved_version = scene.version
+    win._saved_content = getattr(scene, "content_version", None)
     win.close()
 
 

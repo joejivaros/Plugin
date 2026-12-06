@@ -2,6 +2,17 @@
 
 All notable changes; newest first. Versions follow Semantic Versioning.
 
+## 0.2.2 — 2026-12-05
+
+* Fixed (IngeTrazo 0.6): playing camera-only scenes marked the model as
+  modified, and a scene's arrival skipped part of what the Scenes panel
+  does. The panel became a tree in 0.6; arrivals now go through its own
+  recall (`show_view`), without its glide.
+* With several projects open in tabs, bringing another tab to the front
+  stops the playback, and the camera of the tab that was playing is no
+  longer moved from behind.
+* Tested with IngeTrazo 0.6.4.2.
+
 ## 0.2.1 — 2026-10-15
 
 * First release for the extensions index (release archive, header). No

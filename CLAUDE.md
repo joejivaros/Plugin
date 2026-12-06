@@ -14,16 +14,18 @@ Keywords: **MUST** = never skip. **SHOULD** = default; explain any deviation.
 - Read `docs/plugins.md` and `CONTRIBUTING.md` in the IngeTrazo repo if they
   are available. The plugin API is 0.x and may have changed since this file
   was written; the repo docs win over this file on API details.
-- The IngeTrazo repo is NOT in this folder. A local checkout is at
-  `../Sources/ingetrazo-main` (0.5.9 on 2026-10-21; Linux path
-  `/run/media/gautier/Data/Documents/Developement/IngeTrazo/Sources/ingetrazo-main`).
+- The IngeTrazo repo is NOT in this folder. Local checkouts are at
+  `../Sources/ingetrazo-0.6.4.2` (git clone of 2026-12-05) and
+  `../Sources/ingetrazo-main` (0.5.9 on 2026-10-21); Linux path
+  `/run/media/gautier/Data/Documents/Developement/IngeTrazo/Sources/`.
   Read the source there (`core/`, `views/extension_api.py`, `tools/`); the
   version is in `core/version.py`. To fetch a newer one, clone into a
   scratch folder (on the old Windows machine git's OpenSSL lacked the CA
   store: `git -c http.sslBackend=schannel clone --depth 1 <url>`).
 - Section 5a lists API facts verified on IngeTrazo 0.5.7, re-checked on
-  0.5.8, and extended on 0.5.9 (marked "0.5.9"); re-check them in the
-  source when targeting another version.
+  0.5.8, and extended on 0.5.9 and 0.6.4.2 (marked with the version);
+  re-check them in the source when targeting another version. All the
+  internals listed there still existed in 0.6.4.2.
 - Use the bundled reference plugins (`plugins/model_info.py`,
   `plugins/solid_inspector.py`, `plugins/ai_assistant.py`) as models.
 - Ask the user for author name, contact and target IngeTrazo version if they
@@ -200,7 +202,25 @@ MUST be declared in `Permissions:` and explained in the README.
   `app.add_menu(title)` for a submenu, but its entries are not in the F3
   command search. Say so in the README. A single entry from
   `app.add_menu_action(text, fn, tip=...)` IS found by F3.
+- **Projects in tabs (0.6).** The window holds several projects, each
+  with its own viewport, scene, history and camera. `app.viewport`,
+  `app.scene` and `window.viewport` answer the tab in front; a viewport
+  kept from `setup()` stays the first tab's. `on_document_changed` also
+  fires on a tab switch, `on_document_closed(fn(scene))` when a tab closes
+  (test with `hasattr`). `API_VERSION` stays 2. Overlays are shared by all
+  tabs. A modeless dialog bound to a viewport must follow the front tab
+  (`follow(viewport)` from `on_document_changed`, see `cleaning/ui.py`).
+- **Dirty flag (0.6).** `window._is_dirty()` compares
+  `scene.content_version` with `window._saved_content` (no longer
+  `scene.version` / `_saved_version`).
+- **Toolbars (0.6).** A toolbar built in `setup()` is placed by the host's
+  saved layout. One built later (worker) calls `app.restore_toolbar_layout()`.
 - **Scenes and camera** (internals, no API call yet; see `scenes_play/host.py`).
+  - 0.6: show a scene with `window.tray.scenes.show_view(view,
+    animate=False)`. The Scenes panel is a tree now
+    (`item.data(0, Qt.UserRole)` is `(kind, view)`), so the 0.5 row lookup
+    below finds nothing. IngeTrazo also has built-in scene transitions now
+    (`scene.animation`, `views/scene_player.py`).
   - Scenes are `scene.saved_views`, a list of `core.saved_views.SavedView`
     (`name`, `target`, `distance`, `yaw`, `pitch`, `fov_deg`, `perspective`
     plus layers/style/section/shadows). Names are unique.
@@ -358,11 +378,16 @@ Testing notes (learned on Windows, then on Linux from 0.5.9):
 - **Real models.** Try a plugin on real files as well as on hand-built
   meshes: `/run/media/gautier/Data/Documents/sketchup/Component/` (e.g.
   `Cuisine/bbq.igz`, a SketchUp import with zero-area faces, repeated
-  corners and 300 unused materials). Check counts, undo/redo, a
+  corners and 300 unused materials) and
+  `/run/media/gautier/Data/Documents/sketchup/Veyrier/studio.igz` (628
+  meshes, 209,000 faces; Cleaning 0.1.3 takes ~8 s, 0.1.2 never finished). Check counts, undo/redo, a
   save→reload round trip, and time on a big mesh.
 - **Headless runs.** Set `QT_QPA_PLATFORM=offscreen` and
   `INGETRAZO_ROOT=<IngeTrazo checkout>`. Integration tests skip themselves
-  when IngeTrazo cannot be imported.
+  when IngeTrazo cannot be imported. On a Linux desktop also run with
+  `env -u DISPLAY -u WAYLAND_DISPLAY`: with 0.6.4.2 a full-screen test
+  reached the real X display's GLX (`BadValue … X_GLXCreateNewContext`)
+  and hung the suite.
 - **`tests/pytest.ini`.** Put one in the plugin's tests folder. Without it,
   pytest imports the package's `__init__.py` (which needs IngeTrazo) and
   every test errors when IngeTrazo is absent.

@@ -25,8 +25,8 @@ There is already a similar function in IngeTrazo, I discovered this only after I
 9- While a sequence is running, the plugin minimizes, leaving only three buttons visible: Pause, Start, and Stop. During a pause, IngeTrazo’s navigation tools remain functional.
 Tested on Windows 11 and Ubuntu, not tested on MacOs
 
-- Plugin ID: `scenes_play` · Version: 0.2.1 · License: GPL-3.0-or-later
-- Needs IngeTrazo ≥ 0.5.8 (extension API 2); tested with 0.5.8.
+- Plugin ID: `scenes_play` · Version: 0.2.2 · License: GPL-3.0-or-later
+- Needs IngeTrazo ≥ 0.5.8 (extension API 2); tested with 0.5.8 and 0.6.4.2.
 - Author: G. Andreotti · Contact: https://github.com/joejivaros
 - Developed with the assistance of Claude AI, Opus 5.5
 
@@ -227,9 +227,9 @@ fallback, all in `host.py`:
   target, distance, yaw, pitch, fov).
 - `viewport.camera` — the orbit camera (`target`, `distance`, `yaw`,
   `pitch`, `fov_deg`), set directly during a move.
-- `window.tray.scenes.list` and `window.tray.scenes._on_activate(row)` —
-  shows a scene exactly as the Scenes panel does (IngeTrazo's own Browser
-  goes through it the same way). Fallback: `SavedView.apply`.
+- `window.tray.scenes.show_view(view, animate=False)` (IngeTrazo 0.6;
+  `window.tray.scenes.list` and `_on_activate(row)` on 0.5) — shows a
+  scene exactly as the Scenes panel does. Fallback: `SavedView.apply`.
 - `window._tools` and `window._activate_tool("look_around")` — Look Around
   during a pause, and the previous tool back afterwards.
 - `window._act_clean_screen` (Window ▸ Clean screen) and

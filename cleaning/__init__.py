@@ -3,16 +3,16 @@
 """
 Plugin-ID:      cleaning
 Name:           Cleaning
-Version:        0.1.2
-Revision:       git tag cleaning-v0.1.2
-Release-Date:   2026-10-21T19:24:22Z
+Version:        0.1.3
+Revision:       git tag cleaning-v0.1.3
+Release-Date:   2026-12-05T13:56:24Z
 Author:         G. Andreotti
 Contact:        https://github.com/joejivaros
-IngeTrazo:      >=0.5.9 (tested 0.5.9)
+IngeTrazo:      >=0.5.9 (tested 0.5.9, 0.6.4.2)
 AI-Assistance:  full
                 - Claude Opus 5.5 (claude-opus-5-5): all code, tests,
                   translations and documentation of versions 0.1.0 to
-                  0.1.2, and the QPainter-drawn toolbar icon
+                  0.1.3, and the QPainter-drawn toolbar icon
 Dependencies:   none
 Permissions:    none
 Description:    Cleans the model in one undo step: erases stray edges,
@@ -29,7 +29,7 @@ from .texts import t
 
 PLUGIN_ID = "cleaning"
 NAME = "Cleaning"
-VERSION = "0.1.2"
+VERSION = "0.1.3"
 
 log = logging.getLogger("ingetrazo.plugins")
 
@@ -64,6 +64,12 @@ def setup(app) -> None:
     def open_dialog() -> None:
         show_dialog(app.viewport)
 
+    def follow_front_tab() -> None:
+        dlg = _STATE["dialog"]
+        if dlg is not None:
+            dlg.follow(app.viewport)
+
+    app.on_document_changed(follow_front_tab)
     tip = t("Purge unused items and repair the geometry of the model.")
     sub = app.add_menu(t(NAME))
     if sub is None:

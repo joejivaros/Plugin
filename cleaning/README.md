@@ -4,9 +4,9 @@ A plugin that **cleans a model** in one undo step: it purges what is unused
 and repairs the geometry left behind by imports and editing. You pick which
 items to clean.
 
-- Plugin ID: `cleaning` · Version: 0.1.2 · License: GPL-3.0-or-later
-- Date: October 21 2026
-- Needs IngeTrazo ≥ 0.5.9 (extension API 2); tested with 0.5.9.
+- Plugin ID: `cleaning` · Version: 0.1.3 · License: GPL-3.0-or-later
+- Date: December 5 2026
+- Needs IngeTrazo ≥ 0.5.9 (extension API 2); tested with 0.5.9 and 0.6.4.2.
 - Author: G. Andreotti · Contact: https://github.com/joejivaros
 - Developed with the assistance of Claude AI, Opus 5.5
 
@@ -104,14 +104,17 @@ per-user settings store (`plugins/cleaning/options` as plain JSON, and
 
 ## Internals used
 
-The plugin uses the documented `setup(app)` API (`app.add_menu`) and these
+The plugin uses the documented `setup(app)` API (`app.add_menu`,
+`app.on_document_changed`: the open window follows the project tab in
+front, IngeTrazo 0.6) and these
 IngeTrazo internals, which may change in a later 0.x release:
 
 - `core.history.Command`, `CommandRejected`, `_dirty_group_chunks`: the
   clean-up is a `Command` run through `viewport.history.execute`.
 - `core.mesh.Mesh`: `capture_state` / `restore_state` (snapshot undo),
   `add_face`, `remove_face`, `remove_edge`, `find_edge`, `_link_edge`
-  (tests only), `dissolve_edge`, `dissolve_coplanar_pair`,
+  (tests only), `dissolve_coplanar_region` (a whole flat region in one
+  go), `dissolve_edge`, `dissolve_coplanar_pair`,
   `collapsible_vertex`, `prune_orphan_vertices`. Edits made in place (bulk
   edge removal, repaired loops) set the mesh's `_chunk_dirty` and
   `_mut_serial` as the primitives do. `_winding_rev` is bumped on undo and

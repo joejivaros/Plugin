@@ -3,9 +3,9 @@
 A plugin that places **visible measurement / guide points** along
 the selected lines and curves.
 
-- Plugin ID: `divide_points` · Version: 0.2.2 · License: GPL-3.0-or-later
-- Date: October 21 2026
-- Needs IngeTrazo ≥ 0.5.7 (extension API 2); tested with 0.5.7 and 0.5.9.
+- Plugin ID: `divide_points` · Version: 0.2.3 · License: GPL-3.0-or-later
+- Date: December 5 2026
+- Needs IngeTrazo ≥ 0.5.7 (extension API 2); tested with 0.5.7, 0.5.9 and 0.6.4.2.
 - Author: G. Andreotti · Contact: https://github.com/joejivaros
 - Developed with the assistance of Claude AI, Opus 5.5 (Medium)
 
@@ -94,7 +94,8 @@ IngeTrazo stores them (32-bit floats), so data saved by 0.1.0 still works.
 ## Internals used
 
 The documented `setup(app)` contract (`add_menu`, `add_overlay`,
-`add_context_menu`, `world_to_pixels`, `app.window`) plus these internals.
+`add_context_menu`, `world_to_pixels`, `on_document_changed`: the open
+window follows the project tab in front, IngeTrazo 0.6; `app.window`) plus these internals.
 The plugin has no `Tool` subclass: its Extensions entry is a submenu, so the
 command and the **Show in toolbar** check box sit together.
 

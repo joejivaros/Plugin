@@ -278,6 +278,15 @@ class CleaningDialog(QDialog):
         if editing and model.isChecked():
             self.scopes["context"].setChecked(True)
 
+    def follow(self, viewport) -> None:
+        """Work on ``viewport`` from now on: another project tab came to
+        the front (IngeTrazo 0.6). The counts were the other project's."""
+        if viewport is None or viewport is self.viewport:
+            return
+        self.viewport = viewport
+        self._clear_counts()
+        self._refresh()
+
     def _clear_counts(self) -> None:
         for label in self.counts.values():
             label.setText("")

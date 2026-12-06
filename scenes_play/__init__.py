@@ -3,17 +3,18 @@
 """
 Plugin-ID:      scenes_play
 Name:           Scene Automation
-Version:        0.2.1
-Revision:       git tag scenes_play-v0.2.1
-Release-Date:   2026-10-15T16:00:00Z
+Version:        0.2.2
+Revision:       git tag scenes_play-v0.2.2
+Release-Date:   2026-12-05T13:56:24Z
 Author:         G. Andreotti
 Contact:        https://github.com/joejivaros
-IngeTrazo:      >=0.5.8 (tested 0.5.8)
+IngeTrazo:      >=0.5.8 (tested 0.5.8, 0.6.4.2)
 AI-Assistance:  full
                 - Claude Opus 5.5 (claude-opus-5-5): all code, tests,
                   translations (es, fr) and documentation of versions
                   0.1.0 and 0.2.0 (sounds, MP4 export, full screen), from
-                  the author's specification and mockup
+                  the author's specification and mockup; the IngeTrazo 0.6
+                  fixes of version 0.2.2
 Dependencies:   none in Python; optional external program FFmpeg
                 (ffmpeg, ffprobe, ffplay; any recent version) for sounds
                 and MP4 export
@@ -35,7 +36,7 @@ from .texts import t
 
 PLUGIN_ID = "scenes_play"
 NAME = "Scene Automation"
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 
 log = logging.getLogger("ingetrazo.plugins")
 

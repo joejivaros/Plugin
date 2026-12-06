@@ -173,3 +173,42 @@ def test_bulk_edge_removal_matches_the_primitive(plugin, mesh):
     assert geo.remove_edges(mesh, strays) == 100
     assert len(mesh.edges) == 4
     assert all(not s.v0.edges for s in strays)
+
+
+def _flatness_deg(face):
+    """How far the face's corners stray from its plane, as an angle seen
+    from its centre: 0 for a flat face."""
+    n, c = face.normal(), face.centroid()
+    pts = face.vertices
+    extent = max((p - c).length() for p in pts)
+    off = max(abs(n.dotProduct(p - c, n)) for p in pts)
+    return math.degrees(math.atan2(off, extent))
+
+
+def test_a_gently_curved_surface_is_not_flattened(plugin, mesh):
+    """Facets 0.03° apart, a strip bending 1.2° in all: merged in pieces,
+    each one flat within the 0.05° tolerance."""
+    geo = plugin["geo"]
+    step = math.radians(0.03)
+    x, z, ang = 0.0, 0.0, 0.0
+    for _i in range(40):                       # a strip bending 1.2° in all
+        nx, nz = x + math.cos(ang), z + math.sin(ang)
+        mesh.add_face([v(x, 0, z), v(nx, 0, nz), v(nx, 1, nz), v(x, 1, z)])
+        x, z, ang = nx, nz, ang + step
+    geo.merge_coplanar_faces(mesh, max_angle_deg=0.05)
+    assert len(mesh.faces) > 1
+    assert all(_flatness_deg(f) <= 0.05 for f in mesh.faces)
+
+
+def test_a_large_flat_region_merges_at_once(plugin, mesh):
+    import time
+    geo = plugin["geo"]
+    n = 60
+    for i in range(n):
+        for j in range(n):
+            mesh.add_face([v(i, j), v(i + 1, j), v(i + 1, j + 1), v(i, j + 1)])
+    started = time.perf_counter()
+    assert geo.merge_coplanar_faces(mesh) == n * n - 1
+    assert time.perf_counter() - started < 10.0
+    assert len(mesh.faces) == 1
+    assert math.isclose(mesh.faces[0].area(), n * n, rel_tol=1e-6)

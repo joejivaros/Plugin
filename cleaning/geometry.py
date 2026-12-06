@@ -270,26 +270,51 @@ def _shared_edges_simple(mesh, a, b) -> bool:
                if id(e) in b_edges)
 
 
-def merge_coplanar_faces(mesh, max_angle_deg: float = 0.05,
-                         same_material: bool = True, faces=None) -> int:
-    """Merge faces that share an edge and lie in one plane. Returns how
-    many faces went (one per merge)."""
-    angle = min(max(float(max_angle_deg), MIN_ANGLE_DEG), MAX_ANGLE_DEG)
-    cos_tol = math.cos(math.radians(angle))
-    allowed = None if faces is None else set(faces)
-    stack = [e for e in mesh.edges if len(e.faces) == 2]
-    normals: dict = {}
-    merges = 0
+def _coplanar_region(mesh, seed, cos_tol, same_material, normal, allowed,
+                     taken, normals) -> list:
+    """The faces reached from ``seed`` across edges bordering exactly two
+    faces, each one mergeable with the seed and within the tolerance of
+    the seed's plane, so the merged face is as flat as two neighbours
+    merged one at a time would be."""
+    ref = normal(seed)
+    region = [seed]
+    taken.add(seed)
+    queue = [seed]
+    while queue:
+        face = queue.pop()
+        for e in face_edges(mesh, face):
+            if len(e.faces) != 2:
+                continue
+            other = e.faces[1] if e.faces[0] is face else e.faces[0]
+            if other in taken or other is face:
+                continue
+            if allowed is not None and other not in allowed:
+                continue
+            # Same paint, layer, BIM tag (the angle is checked below).
+            if not mergeable(seed, other, -1.0, same_material, normals):
+                continue
+            if QVector3D.dotProduct(ref, normal(other)) < cos_tol:
+                continue
+            taken.add(other)
+            region.append(other)
+            queue.append(other)
+    return region
+
+
+def _merge_pairs(mesh, region) -> list:
+    """Merge ``region`` two faces at a time (when IngeTrazo cannot merge
+    it in one go); returns the faces it ends as. Every face of the region
+    is already within the tolerance of one plane."""
+    alive = set(region)
+    stack = [e for f in region for e in face_edges(mesh, f)
+             if len(e.faces) == 2 and all(g in alive for g in e.faces)]
     while stack:
         edge = stack.pop()
         if not _edge_alive(edge) or len(edge.faces) != 2:
             continue
         a, b = edge.faces
-        if allowed is not None and (a not in allowed or b not in allowed):
+        if a is b or a not in alive or b not in alive:
             continue
-        if not mergeable(a, b, cos_tol, same_material, normals):
-            continue
-        interior = a.interior
         merged = mesh.dissolve_edge(edge)
         if merged is None and _shared_edges_simple(mesh, a, b):
             try:
@@ -301,11 +326,59 @@ def merge_coplanar_faces(mesh, max_angle_deg: float = 0.05,
             merged = record["merged"] if record else None
         if merged is None:
             continue
-        merged.interior = interior
-        merges += 1
-        if allowed is not None:
-            allowed.add(merged)
-        stack.extend(e for e in face_edges(mesh, merged) if len(e.faces) == 2)
+        alive -= {a, b}
+        alive.add(merged)
+        stack.extend(e for e in face_edges(mesh, merged)
+                     if len(e.faces) == 2 and all(g in alive for g in e.faces))
+    return list(alive)
+
+
+def merge_coplanar_faces(mesh, max_angle_deg: float = 0.05,
+                         same_material: bool = True, faces=None) -> int:
+    """Merge faces that share an edge and lie in one plane. Returns how
+    many faces went.
+
+    Each coplanar region is merged in one go (``Mesh.dissolve_coplanar_
+    region``): merging a region of n facets two at a time re-measured the
+    growing face at every step, and a cushion of 7,000 facets took minutes.
+    When IngeTrazo cannot merge a region whole (its outline pinches, or an
+    edge inside it also borders a third face), it is merged two faces at a
+    time instead."""
+    angle = min(max(float(max_angle_deg), MIN_ANGLE_DEG), MAX_ANGLE_DEG)
+    cos_tol = math.cos(math.radians(angle))
+    allowed = None if faces is None else set(faces)
+    normals: dict = {}
+
+    def normal(f):
+        if f not in normals:
+            normals[f] = f.normal()
+        return normals[f]
+
+    taken: set = set()
+    merges = 0
+    for seed in list(mesh.faces):
+        if seed in taken or (allowed is not None and seed not in allowed):
+            continue
+        region = _coplanar_region(mesh, seed, cos_tol, same_material, normal,
+                                  allowed, taken, normals)
+        if len(region) < 2:
+            continue
+        interior = seed.interior
+        members = set(region)
+        inside = [e for f in region for e in face_edges(mesh, f)
+                  if sum(g in members for g in e.faces) >= 2]
+        merged = None
+        if all(len(e.faces) == 2 for e in inside):
+            try:
+                merged = mesh.dissolve_coplanar_region(region)
+            except IndexError:
+                merged = None
+        result = [merged] if merged is not None else _merge_pairs(mesh, region)
+        for f in result:
+            f.interior = interior
+            if allowed is not None:
+                allowed.add(f)
+        merges += len(region) - len(result)
     return merges
 
 

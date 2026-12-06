@@ -163,6 +163,18 @@ class DividePointsDialog(QDialog):
         self._set_preview([])
         super().hideEvent(event)
 
+    def follow(self, viewport) -> None:
+        """Work on ``viewport`` from now on: another project tab came to
+        the front (IngeTrazo 0.6). Its unit and selection are read anew."""
+        if viewport is None or viewport is self.viewport:
+            return
+        self._set_preview([])           # the overlay draws in every tab
+        self.viewport = viewport
+        if self.isVisible():
+            self._apply_units()
+            self._sig = None
+            self._poll()
+
     def _selection_sig(self):
         scene = self.viewport.scene
         return (id(scene), getattr(scene, "version", None),

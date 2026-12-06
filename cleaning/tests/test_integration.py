@@ -31,9 +31,13 @@ class FakeApp:
         self.viewport = viewport
         self.window = window
         self.ext_menu = QMenu()
+        self.doc_hooks = []
 
     def add_menu(self, title):
         return self.ext_menu.addMenu(title)
+
+    def on_document_changed(self, fn):
+        self.doc_hooks.append(fn)
 
 
 def _submenu(app):
@@ -157,6 +161,31 @@ def test_dialog_analyses_then_cleans(plugin, doc, qapp, settings):
     assert dlg.clean() is None                     # already clean
     assert len(doc.history.undo_stack) == 1
     dlg.close()
+
+
+def test_open_dialog_follows_the_project_tab_in_front(plugin, doc, qapp,
+                                                    settings):
+    from PySide6.QtWidgets import QMainWindow
+    from core.history import History
+    from core.scene import Scene
+    app = FakeApp(doc, QMainWindow())
+    plugin["loaded"].setup(app)
+    _sub, acts = _submenu(app)
+    acts["Clean Up…"].trigger()
+    dlg = plugin["pkg"]._STATE["dialog"]
+    two_squares(doc.scene.mesh)
+    assert dlg.analyse()["coplanar_faces"] == 1
+    scene = Scene()                                 # 0.6: another tab
+    other = FakeViewport(scene, History(scene))
+    two_squares(scene.mesh)
+    app.viewport = other
+    for hook in app.doc_hooks:
+        hook()
+    assert dlg.viewport is other
+    assert dlg.counts["coplanar_faces"].text() == ""   # the first tab's
+    assert dlg.clean()["coplanar_faces"] == 1
+    assert len(scene.mesh.faces) == 1
+    assert len(doc.scene.mesh.faces) == 2           # the hidden tab untouched
 
 
 def test_dialog_remembers_the_choices(plugin, doc, qapp, settings):
