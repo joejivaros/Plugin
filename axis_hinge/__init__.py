@@ -5,7 +5,7 @@ Plugin-ID:      axis_hinge
 Name:           Hinge on Axes
 Version:        0.1.0
 Revision:       git tag axis_hinge-v0.1.0
-Release-Date:   2026-12-22T16:25:36Z
+Release-Date:   2026-12-22T18:24:46Z
 Author:         G. Andreotti
 Contact:        https://github.com/joejivaros
 IngeTrazo:      >=0.6.6 (tested 0.6.6)
