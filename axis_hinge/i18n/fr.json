@@ -1,0 +1,15 @@
+{
+  "About or along the object's own axes: place them first with Change Axes, its first click on the pivot.": "Autour ou le long des axes propres de l'objet : placez-les d'abord avec Changer les axes, le premier clic sur le pivot.",
+  "Hinge on Axes": "Charnière sur les axes",
+  "Hinge on axes": "Charnière sur les axes",
+  "Slide along the blue axis": "Coulisser le long de l'axe bleu",
+  "Slide along the green axis": "Coulisser le long de l'axe vert",
+  "Slide along the red axis": "Coulisser le long de l'axe rouge",
+  "The hinge could not be made. Details are in the log.": "La charnière n'a pas pu être créée. Les détails sont dans le journal.",
+  "The object's axes are flat.": "Les axes de l'objet sont plats.",
+  "This object has no axes of its own. Place them first: right-click ▸ Change Axes, and click the pivot first.": "Cet objet n'a pas d'axes propres. Placez-les d'abord : clic droit ▸ Changer les axes, et cliquez d'abord sur le pivot.",
+  "This object has no length along that axis.": "Cet objet n'a pas de longueur le long de cet axe.",
+  "Turn about the blue axis": "Tourner autour de l'axe bleu",
+  "Turn about the green axis": "Tourner autour de l'axe vert",
+  "Turn about the red axis": "Tourner autour de l'axe rouge"
+}

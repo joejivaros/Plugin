@@ -15,7 +15,8 @@ Keywords: **MUST** = never skip. **SHOULD** = default; explain any deviation.
   are available. The plugin API is 0.x and may have changed since this file
   was written; the repo docs win over this file on API details.
 - The IngeTrazo repo is NOT in this folder. Local checkouts are at
-  `../Sources/ingetrazo-0.6.4.2` (git clone of 2026-12-05) and
+  `../Sources/ingetrazo-0.6.6` (git clone of 2026-12-22, the current
+  target), `../Sources/ingetrazo-0.6.4.2` (2026-12-05) and
   `../Sources/ingetrazo-main` (0.5.9 on 2026-10-21); Linux path
   `/run/media/gautier/Data/Documents/Developement/IngeTrazo/Sources/`.
   Read the source there (`core/`, `views/extension_api.py`, `tools/`); the
@@ -23,11 +24,14 @@ Keywords: **MUST** = never skip. **SHOULD** = default; explain any deviation.
   scratch folder (on the old Windows machine git's OpenSSL lacked the CA
   store: `git -c http.sslBackend=schannel clone --depth 1 <url>`).
 - Section 5a lists API facts verified on IngeTrazo 0.5.7, re-checked on
-  0.5.8, and extended on 0.5.9 and 0.6.4.2 (marked with the version);
-  re-check them in the source when targeting another version. All the
-  internals listed there still existed in 0.6.4.2.
+  0.5.8, and extended on 0.5.9, 0.6.4.2 and 0.6.6 (marked with the
+  version); re-check them in the source when targeting another version.
+  All the internals listed there still existed in 0.6.6.
 - Use the bundled reference plugins (`plugins/model_info.py`,
   `plugins/solid_inspector.py`, `plugins/ai_assistant.py`) as models.
+  0.6.6 also bundles two package plugins worth copying from:
+  `plugins/hinges/` (context menu, an interactive session, undoable
+  `group.ext` edits) and `plugins/walkthrough/`.
 - Ask the user for author name, contact and target IngeTrazo version if they
   are not already in the header. Never invent them.
 
@@ -351,6 +355,45 @@ MUST be declared in `Permissions:` and explained in the README.
   `mesh.edges` (a list), so handing it a whole big mesh is quadratic: 26 s
   on bbq.igz. Pre-filter to the edges at `mesh.collapsible_vertex(v)`
   points, and repeat until nothing joins.
+- **New API calls (0.6.6).** `API_VERSION` stays 2; test with `hasattr`.
+  `start_session(handler, capture_mouse=…)` opens an interactive session
+  over the view (frames, keys, mouse before the shortcuts and the active
+  tool; Esc ends it; handler methods in `views/interactive_session.py`,
+  e.g. `on_mouse(kind, x, y, button, modifiers)`), `session()`,
+  `remove_overlay`, `add_mesh_overlay`, `pixel_to_ray(x, y)`,
+  `ray_plane`, `cast_ray`, `place_camera(eye, target)`,
+  `replace_group_mesh` (one undo step) and `amend_last(cmd, mutate)`, plus
+  physics, sound and moving-object calls. Snapped clicks inside a session:
+  `viewport._snap_at(x, y, modifiers).point` (internal; the bundled
+  Hinges extension does this).
+- **Hinges (0.6.6).** `core/hinges.py`, UI in the bundled
+  `plugins/hinges/` (right-click a group ▸ Hinge).
+  - The record is `group.ext["hinge"] = {"kind": "turn"|"slide", "point",
+    "axis", "amount" (degrees or metres), "open"}`, point and axis in the
+    group's OWN axes (`core.group.group_frame(g)` = `xform · axes`).
+    `make_hinge(group, kind, world_point, world_axis, amount)` builds it
+    from world values; `world_hinge(g)` reads it back;
+    `set_hinge_command([(g, record_or_None)])` and `toggle_command(groups)`
+    are the undoable steps; the extension's `Hinges.toggle` animates.
+  - The pivot is NOT the object's axes origin. The presets
+    (`guess_hinge`: doors, lid, drawer, slides) put it on the edge of the
+    best-fitting upright box of ALL the piece's points, so a handle or
+    any protrusion shifts it off the leaf (a 6 cm handle puts a door's
+    hinge 6 cm in front of the door). «Turn about an axis of two clicks…»
+    places a turning axis anywhere with the snaps.
+  - **Host bug (0.6.6):** `ChangeAxesCommand` does not re-express
+    `ext["hinge"]`, so Change Axes on a piece that already has a hinge
+    moves the hinge with the new origin (groups and component instances).
+- **Change Axes** (since 0.6.4.2): right-click ▸ Change Axes, three
+  snapped clicks: new origin, red, green (`tools/change_axes.py`,
+  `core.history.ChangeAxesCommand(group, frame)`; nothing moves in the
+  world, a component's definition is re-expressed for all instances).
+- **Built-in gamepad (0.6.6).** `core/gamepad.py`, `views/gamepad_input.py`,
+  Preferences ▸ Gamepad, **on by default**: XInput on Windows, SDL2 via
+  pygame or `/dev/input/js*` elsewhere. It orbits/pans/zooms the camera,
+  and walks when the active tool has `on_gamepad(vp, sample, dt)` (Walk,
+  First Person) or a session handles `gamepad()`. It reads the same pad as
+  `gamepad_nav`: both move the camera at once unless one is off.
 
 ## 6. Commands
 
@@ -414,6 +457,13 @@ Testing notes (learned on Windows, then on Linux from 0.5.9):
     `win.findChild(QMenu, "<plugin_id>_menu")`, `win._is_dirty()`,
     `win._on_undo()`. The window re-imports `ingetrazo_plugin_<id>`, so
     put this test in a file that runs last (`test_zz_main_window.py`).
+  - 0.6.6: a timer offers back the user's REAL unsaved drawings in a modal
+    `QMessageBox`, which hangs an offscreen test at the first
+    `processEvents()` (and answering it could clear the user's auto-save).
+    Monkeypatch `core.autosave.pending_untitled` to `lambda: []` before
+    building the window. Keep a reference to a `QMenu` you build for
+    `win._add_extension_context_entries(menu, sel)`, or its submenus are
+    deleted before you read them.
 - **Bandit.** Run `python -m bandit -r <plugin_id> -x <plugin_id>/tests` for
   the plugin code. B101 (`assert`) in pytest tests is expected.
 - **IngeTrazo's own suite.** The fast suite only matters when IngeTrazo

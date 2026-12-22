@@ -1,0 +1,15 @@
+{
+  "About or along the object's own axes: place them first with Change Axes, its first click on the pivot.": "Alrededor o a lo largo de los ejes propios del objeto: colóquelos antes con Cambiar ejes, con el primer clic en el pivote.",
+  "Hinge on Axes": "Bisagra en los ejes",
+  "Hinge on axes": "Bisagra en los ejes",
+  "Slide along the blue axis": "Deslizar a lo largo del eje azul",
+  "Slide along the green axis": "Deslizar a lo largo del eje verde",
+  "Slide along the red axis": "Deslizar a lo largo del eje rojo",
+  "The hinge could not be made. Details are in the log.": "No se pudo crear la bisagra. Los detalles están en el registro.",
+  "The object's axes are flat.": "Los ejes del objeto son planos.",
+  "This object has no axes of its own. Place them first: right-click ▸ Change Axes, and click the pivot first.": "Este objeto no tiene ejes propios. Colóquelos antes: clic derecho ▸ Cambiar ejes, y haga clic primero en el pivote.",
+  "This object has no length along that axis.": "Este objeto no tiene longitud a lo largo de ese eje.",
+  "Turn about the blue axis": "Girar sobre el eje azul",
+  "Turn about the green axis": "Girar sobre el eje verde",
+  "Turn about the red axis": "Girar sobre el eje rojo"
+}

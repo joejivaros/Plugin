@@ -1,0 +1,15 @@
+{
+  "About or along the object's own axes: place them first with Change Axes, its first click on the pivot.": "About or along the object's own axes: place them first with Change Axes, its first click on the pivot.",
+  "Hinge on Axes": "Hinge on Axes",
+  "Hinge on axes": "Hinge on axes",
+  "Slide along the blue axis": "Slide along the blue axis",
+  "Slide along the green axis": "Slide along the green axis",
+  "Slide along the red axis": "Slide along the red axis",
+  "The hinge could not be made. Details are in the log.": "The hinge could not be made. Details are in the log.",
+  "The object's axes are flat.": "The object's axes are flat.",
+  "This object has no axes of its own. Place them first: right-click ▸ Change Axes, and click the pivot first.": "This object has no axes of its own. Place them first: right-click ▸ Change Axes, and click the pivot first.",
+  "This object has no length along that axis.": "This object has no length along that axis.",
+  "Turn about the blue axis": "Turn about the blue axis",
+  "Turn about the green axis": "Turn about the green axis",
+  "Turn about the red axis": "Turn about the red axis"
+}
